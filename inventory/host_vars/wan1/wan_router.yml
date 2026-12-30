@@ -1,0 +1,52 @@
+---
+wan_router_loopback: 10.0.0.1
+
+wan_router_links:
+  - port: 1
+    peer: dc1-bl1
+    underlay:
+      vlan: 2501
+      address: 10.10.0.1/30
+    campus:
+      vlan: 2601
+      address: 10.20.0.1/30
+  - port: 2
+    peer: dc1-bl2
+    underlay:
+      vlan: 2503
+      address: 10.10.0.9/30
+    campus:
+      vlan: 2603
+      address: 10.20.0.9/30
+  - port: 3
+    peer: dc2-bl1
+    underlay:
+      vlan: 2506
+      address: 10.10.0.21/30
+    campus:
+      vlan: 2606
+      address: 10.20.0.21/30
+  - port: 4
+    peer: dc2-bl2
+    underlay:
+      vlan: 2508
+      address: 10.10.0.29/30
+    campus:
+      vlan: 2608
+      address: 10.20.0.29/30
+  - port: 5
+    peer: wan2
+    underlay:
+      vlan: 2511
+      address: 10.10.0.33/30
+    campus:
+      vlan: 2611
+      address: 10.20.0.33/30
+  - port: 6
+    peer: wan3
+    underlay:
+      vlan: 2512
+      address: 10.10.0.37/30
+    campus:
+      vlan: 2612
+      address: 10.20.0.37/30

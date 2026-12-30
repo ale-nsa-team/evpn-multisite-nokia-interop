@@ -1,0 +1,5 @@
+---
+# BGP EVPN
+
+omniswitch_evpn:
+  node_type: leaf

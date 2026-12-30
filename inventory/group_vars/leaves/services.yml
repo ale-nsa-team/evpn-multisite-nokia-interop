@@ -1,0 +1,7 @@
+---
+# VXLAN services (VLAN = VNI)
+
+omniswitch_anycast_gateway_macs:
+  - vrf_name: SERVERS
+    mac_type: manual
+    mac_address: "00:00:5e:00:01:01"

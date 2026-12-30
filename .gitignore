@@ -1,0 +1,13 @@
+# Vendor images and licenses must never be committed
+images/*/*
+!images/*/.gitkeep
+
+# Build and lab files
+.build/
+clab-*/
+*.bak
+
+# Ansible
+.venv/
+collections/
+inventory/group_vars/wan/provider.yml

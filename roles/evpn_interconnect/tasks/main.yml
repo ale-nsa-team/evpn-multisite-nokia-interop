@@ -1,0 +1,38 @@
+---
+# Each site converges on its own, then the sessions to the other site are enabled. This way
+# each site uses its own leaves for the stretched subnets.
+- name: Wait for the routes of the local subnets
+  ansible.builtin.include_tasks: local_routes.yml
+
+- name: Check that only the leaves of this site are used
+  ansible.builtin.assert:
+    that: evpn_interconnect_local_ok
+    quiet: true
+    fail_msg: "Local routes not as expected: run playbooks/restart-interconnect.yml"
+  when: not evpn_interconnect_always_enable
+
+- name: Enable the BGP sessions to the other site
+  ale.aos8.aos8_bgp_global:
+    config:
+      neighbors: "{{ evpn_interconnect_neighbors | map('combine', {'admin_state': 'enable'}) }}"
+    state: merged
+  notify: Save the configuration of the border leaf
+
+- name: Save it now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for the subnet of the other site
+  ansible.builtin.include_tasks: remote_routes.yml
+
+- name: Check that the subnet of the other site is known
+  ansible.builtin.assert:
+    that: evpn_interconnect_remote_ok
+    quiet: true
+    fail_msg: "{{ evpn_interconnect_remote_subnet }} was not learned from the other site"
+
+- name: Check the routes of this site, with the sessions enabled
+  ansible.builtin.assert:
+    that: evpn_interconnect_local_ok
+    quiet: true
+    fail_msg: "Local routes not as expected: run playbooks/restart-interconnect.yml"
+  when: evpn_interconnect_always_enable

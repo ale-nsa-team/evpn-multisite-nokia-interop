@@ -1,0 +1,22 @@
+---
+- name: route_policy | Routes that the VRFs export and import
+  ale.aos8.aos8_vrf_address_family:
+    config: "{{ omniswitch_vrf_routes }}"
+    state: replaced
+  when: omniswitch_vrf_routes | length > 0
+  notify: Save the configuration
+
+# Last step: nothing uses these route maps and prefix lists any more
+- name: route_policy | Route maps that are no longer wanted
+  ale.aos8.aos8_route_maps:
+    config: "{{ omniswitch_route_maps or omit }}"
+    state: "{{ 'overridden' if omniswitch_route_maps else 'deleted' }}"
+  when: omniswitch_prune | bool
+  notify: Save the configuration
+
+- name: route_policy | Prefix lists that are no longer wanted
+  ale.aos8.aos8_prefix_lists:
+    config: "{{ omniswitch_prefix_lists or omit }}"
+    state: "{{ 'overridden' if omniswitch_prefix_lists else 'deleted' }}"
+  when: omniswitch_prune | bool
+  notify: Save the configuration

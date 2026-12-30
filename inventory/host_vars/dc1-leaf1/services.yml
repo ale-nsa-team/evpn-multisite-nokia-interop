@@ -1,0 +1,27 @@
+---
+# VXLAN services (VLAN = VNI)
+
+omniswitch_service_saps:
+  - service_id: 130
+    vrf: SERVERS
+    port: 1/1/10
+    sap_id: "130"
+  - service_id: 110
+    vrf: SERVERS
+    port: 1/1/9
+    sap_id: "110"
+  - service_id: 110
+    vrf: SERVERS
+    linkagg:
+      agg_id: 1
+    sap_id: "110"
+  - service_id: 120
+    vrf: SERVERS
+    linkagg:
+      agg_id: 1
+    sap_id: "120"
+  - service_id: 130
+    vrf: SERVERS
+    linkagg:
+      agg_id: 1
+    sap_id: "130"

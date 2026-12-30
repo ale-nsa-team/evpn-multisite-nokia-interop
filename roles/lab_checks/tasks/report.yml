@@ -1,0 +1,41 @@
+---
+# Entry point for localhost: tests the traffic, then gives the result of every check
+- name: report | Let every host announce itself
+  # command: script of this repository
+  ansible.builtin.command: "{{ lab_checks_announce_script }}"
+  changed_when: false
+
+- name: report | Ping between the hosts
+  # command: the hosts are containers without Python
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - "{{ lab_checks_container_prefix }}{{ item['from'] }}"
+      - timeout
+      - "{{ lab_checks_ping_time }}"
+      - sh
+      - -c
+      - "until ping -c 2 -W 2 {{ item['to'] }} > /dev/null; do :; done"
+  loop: "{{ lab_checks_traffic }}"
+  loop_control:
+    label: "{{ item['from'] }} -> {{ item['to'] }}  {{ item['name'] }}"
+  register: __lab_checks_pings
+  changed_when: false
+  failed_when: false
+
+- name: report | Result
+  ansible.builtin.assert:
+    that: __lab_checks_all | length == 0
+    fail_msg: "{{ __lab_checks_all }}"
+    success_msg: "All checks passed: {{ lab_checks_switches | length }} switches, {{ lab_checks_traffic | length }} traffic tests"
+  vars:
+    __lab_checks_answered: >-
+      {{ lab_checks_switches | map('extract', hostvars)
+         | selectattr('lab_checks_problems', 'defined') | map(attribute='inventory_hostname') }}
+    __lab_checks_silent: "{{ lab_checks_switches | reject('in', __lab_checks_answered) | map('regex_replace', '$', ': did not answer') }}"
+    __lab_checks_switch: "{{ __lab_checks_answered | map('extract', hostvars, 'lab_checks_problems') | flatten }}"
+    __lab_checks_traffic: >-
+      {{ __lab_checks_pings.results | rejectattr('rc', 'eq', 0)
+         | map(attribute='item') | map(attribute='name') | map('regex_replace', '^', 'no traffic: ') }}
+    __lab_checks_all: "{{ __lab_checks_silent + __lab_checks_switch + __lab_checks_traffic }}"

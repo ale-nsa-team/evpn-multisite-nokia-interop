@@ -1,0 +1,9 @@
+---
+galaxy_info:
+  role_name: wan_router
+  author: Mathias Guillemot
+  company: Alcatel-Lucent Enterprise
+  description: Configures a WAN core router, Nokia SR Linux or SR OS
+  license: MIT
+  min_ansible_version: '2.20'
+dependencies: []

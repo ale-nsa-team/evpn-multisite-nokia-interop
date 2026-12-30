@@ -1,0 +1,266 @@
+---
+# Removes from the switch what is not in the variables of the role. The order is the
+# reverse of the creation: an object is removed after the ones that use it.
+
+- name: prune | Routes that a VRF exports and imports
+  ale.aos8.aos8_vrf_address_family:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_vrf_routes if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['vrf_address_family']
+         | omniswitch_stale(__omniswitch_wanted, ['name']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | Static routes
+  ale.aos8.aos8_static_routes:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_static_routes if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: "{{ __omniswitch_current['static_routes'] | omniswitch_static_routes_stale(__omniswitch_wanted) }}"
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | Service access points
+  ale.aos8.aos8_service_sap:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_service_saps if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['service_sap']
+         | omniswitch_stale(__omniswitch_wanted, ['service_id', 'port', 'linkagg', 'sap_id']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | Access ports
+  ale.aos8.aos8_service_access:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_service_access_ports if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['service_access']
+         | omniswitch_stale(__omniswitch_wanted, ['port', 'agg_id']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+# The EVPN address family is removed with BGP disabled. When BGP stays, bgp_evpn.yml enables it again
+- name: prune | Administrative state of BGP
+  ale.aos8.aos8_bgp_global:
+    config:
+      admin_state: disable
+    state: merged
+  when:
+    - omniswitch_bgp_evpn_neighbors | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['bgp_address_family'] | length > 0
+    - __omniswitch_current['bgp_global']['admin_state'] | default('disable') == 'enable'
+  notify: Save the configuration
+
+- name: prune | EVPN address family of BGP
+  ale.aos8.aos8_bgp_address_family:
+    state: deleted
+  when:
+    - omniswitch_bgp_evpn_neighbors | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['bgp_address_family'] | length > 0
+  notify: Save the configuration
+
+- name: prune | BGP
+  ale.aos8.aos8_bgp_global:
+    state: deleted
+  when:
+    - omniswitch_bgp | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['bgp_global'] | length > 0
+  notify: Save the configuration
+
+- name: prune | OSPF interfaces
+  ale.aos8.aos8_ospf_interfaces:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_ospf_interfaces if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['ospf_interfaces']
+         | omniswitch_stale(__omniswitch_wanted, ['vrf', 'name']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | OSPF
+  ale.aos8.aos8_ospfv2:
+    state: deleted
+  when:
+    - omniswitch_ospf | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['ospfv2'] | length > 0
+  notify: Save the configuration
+
+- name: prune | OSPF in the VRFs
+  ale.aos8.aos8_ospfv2:
+    config:
+      vrfs: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_ospf['vrfs'] | default([]) if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['ospfv2']['vrfs'] | default([])
+         | omniswitch_stale(__omniswitch_wanted, ['vrf']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | IP interfaces
+  ale.aos8.aos8_l3_interfaces:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_l3_interfaces if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['l3_interfaces']
+         | omniswitch_stale(__omniswitch_wanted, ['vrf', 'name']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | Services
+  ale.aos8.aos8_service_vxlan:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_services if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['service_vxlan']
+         | omniswitch_stale(__omniswitch_wanted, ['service_id']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | Role of the switch in the fabric
+  ale.aos8.aos8_evpn_global:
+    state: deleted
+  when:
+    - omniswitch_evpn | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['evpn_global'] | length > 0
+  notify: Save the configuration
+
+- name: prune | MAC addresses of the anycast gateways
+  ale.aos8.aos8_ip_anycast_gateway_mac:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_anycast_gateway_macs if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['ip_anycast_gateway_mac']
+         | omniswitch_stale(__omniswitch_wanted, ['vrf_name']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | VLANs on the ports
+  ale.aos8.aos8_l2_interfaces:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_l2_interfaces if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['l2_interfaces']
+         | omniswitch_stale(__omniswitch_wanted, ['vlan_id', 'port_type', 'port_number'])
+         | rejectattr('vlan_id', 'in', __omniswitch_reserved_vlans) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | VLANs
+  ale.aos8.aos8_vlans:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_vlans if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['vlans']
+         | omniswitch_stale(__omniswitch_wanted, ['vlan_id'])
+         | rejectattr('vlan_id', 'in', __omniswitch_reserved_vlans) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | LACP settings of the ports
+  ale.aos8.aos8_lacp_interfaces:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_lacp_interfaces if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['lacp_interfaces']
+         | omniswitch_stale(__omniswitch_wanted, ['name']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | Link aggregates
+  ale.aos8.aos8_lag_interfaces:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_lag_interfaces if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['lag_interfaces']
+         | omniswitch_stale(__omniswitch_wanted, ['agg_id']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+# When the configuration stays, route_policy.yml removes them, once nothing uses them
+- name: prune | Route maps
+  ale.aos8.aos8_route_maps:
+    state: deleted
+  when: not __omniswitch_present | bool
+  notify: Save the configuration
+
+- name: prune | Prefix lists
+  ale.aos8.aos8_prefix_lists:
+    state: deleted
+  when: not __omniswitch_present | bool
+  notify: Save the configuration
+
+- name: prune | VRFs
+  ale.aos8.aos8_vrf:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_vrfs if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['vrf']
+         | omniswitch_stale(__omniswitch_wanted, ['vrf_name'])
+         | rejectattr('vrf_name', 'eq', 'default') }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | Settings of the ports
+  ale.aos8.aos8_interfaces:
+    config: "{{ __omniswitch_stale }}"
+    state: deleted
+  vars:
+    __omniswitch_wanted: "{{ omniswitch_interfaces if __omniswitch_present | bool else [] }}"
+    __omniswitch_stale: >-
+      {{ __omniswitch_current['interfaces']
+         | omniswitch_stale(__omniswitch_wanted, ['name']) }}
+  when: __omniswitch_stale | length > 0
+  notify: Save the configuration
+
+- name: prune | LLDP
+  ale.aos8.aos8_lldp_global:
+    state: deleted
+  when:
+    - omniswitch_lldp_global | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['lldp_global'] | length > 0
+  notify: Save the configuration
+
+- name: prune | Logs on the console
+  ale.aos8.aos8_logging_global:
+    state: deleted
+  when:
+    - omniswitch_logging_global | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['logging_global'] | length > 0
+  notify: Save the configuration
+
+- name: prune | IP multicast switching
+  ale.aos8.aos8_igmp_snooping:
+    state: deleted
+  when:
+    - omniswitch_igmp_snooping | length == 0 or not __omniswitch_present | bool
+    - __omniswitch_current['igmp_snooping'] | length > 0
+  notify: Save the configuration

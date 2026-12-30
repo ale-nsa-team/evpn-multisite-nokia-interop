@@ -1,0 +1,37 @@
+---
+# Resources read from the switch at the start of the role
+__omniswitch_resources:
+  - bgp_address_family
+  - bgp_global
+  - evpn_global
+  - igmp_snooping
+  - interfaces
+  - ip_anycast_gateway_mac
+  - l2_interfaces
+  - l3_interfaces
+  - lacp_interfaces
+  - lag_interfaces
+  - lldp_global
+  - logging_global
+  - ospf_interfaces
+  - ospfv2
+  - service_access
+  - service_sap
+  - service_vxlan
+  - static_routes
+  - vlans
+  - vrf
+  - vrf_address_family
+
+__omniswitch_current: "{{ ansible_facts['network_resources'] }}"
+__omniswitch_present: "{{ omniswitch_state == 'present' }}"
+
+# IP interfaces that need their service first
+__omniswitch_service_interfaces: "{{ omniswitch_l3_interfaces | selectattr('type', 'defined') | selectattr('type', 'eq', 'service') }}"
+__omniswitch_other_interfaces: "{{ omniswitch_l3_interfaces | difference(__omniswitch_service_interfaces) }}"
+
+# Never removed: VLAN 1, and the VLANs that AOS creates for the routed ports
+__omniswitch_reserved_vlans: "{{ [1] + __omniswitch_routed_ports | map(attribute='port_id') | map('int') }}"
+__omniswitch_routed_ports: >-
+  {{ (__omniswitch_current['l3_interfaces'] + omniswitch_l3_interfaces)
+     | selectattr('type', 'defined') | selectattr('type', 'eq', 'rtr-port') }}

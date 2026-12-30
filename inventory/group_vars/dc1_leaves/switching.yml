@@ -1,0 +1,20 @@
+---
+# Link aggregates and VLANs
+
+omniswitch_lag_interfaces:
+  - agg_id: 1
+    type: lacp
+    size: 2
+    name: to dc1-server
+    admin_state: enable
+    actor_admin_key: 1
+    actor_system_id: "00:00:5e:00:53:01"
+    actor_system_priority: 100
+    members:
+      - member: 1/1/1
+
+omniswitch_lacp_interfaces:
+  - name: 1/1/1
+    system:
+      priority: 100
+      address: "00:00:5e:00:53:01"

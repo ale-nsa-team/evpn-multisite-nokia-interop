@@ -1,0 +1,61 @@
+---
+# VRFs, IP interfaces and OSPF
+
+omniswitch_l3_interfaces:
+  - name: Loopback0
+    address: 10.0.2.3
+  - name: VL1201
+    address: 10.2.0.2
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1201"
+    rtr_port:
+      port: 1/1/5
+      tag_mode: tagged
+  - name: VL1202
+    address: 10.2.0.6
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1202"
+    rtr_port:
+      port: 1/1/6
+      tag_mode: tagged
+  - name: FABRIC-300
+    vrf: SERVERS
+    address: 10.99.0.13
+    mask: 255.255.255.0
+    type: service
+    port_id: "300"
+  - name: IRB-120
+    vrf: SERVERS
+    address: 10.100.120.13
+    mask: 255.255.255.0
+    type: service
+    port_id: "120"
+    anycast_gateway_address: 10.100.120.254
+  - name: IRB-130
+    vrf: SERVERS
+    address: 10.100.130.13
+    mask: 255.255.255.0
+    type: service
+    port_id: "130"
+    anycast_gateway_address: 10.100.130.254
+  - name: IRB-150
+    vrf: SERVERS
+    address: 10.100.150.13
+    mask: 255.255.255.0
+    type: service
+    port_id: "150"
+    anycast_gateway_address: 10.100.150.254
+
+router_id: 10.0.2.3
+
+omniswitch_ospf_interfaces:
+  - name: VL1201
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable
+  - name: VL1202
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable

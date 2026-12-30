@@ -1,0 +1,94 @@
+---
+# VRFs, IP interfaces and OSPF
+
+omniswitch_l3_interfaces:
+  - name: Loopback0
+    address: 10.0.2.5
+  - name: VL1205
+    address: 10.2.0.18
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1205"
+    rtr_port:
+      port: 1/1/5
+      tag_mode: tagged
+  - name: VL1206
+    address: 10.2.0.22
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1206"
+    rtr_port:
+      port: 1/1/6
+      tag_mode: tagged
+  - name: VL2505
+    address: 10.10.0.18
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "2505"
+    rtr_port:
+      port: 1/1/1
+      tag_mode: tagged
+  - name: VL2506
+    address: 10.10.0.22
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "2506"
+    rtr_port:
+      port: 1/1/2
+      tag_mode: tagged
+  - name: FABRIC-300
+    vrf: SERVERS
+    address: 10.99.0.15
+    mask: 255.255.255.0
+    type: service
+    port_id: "300"
+  - name: NS2605
+    vrf: NORTH
+    address: 10.20.0.18
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "2605"
+    rtr_port:
+      port: 1/1/1
+      tag_mode: tagged
+  - name: NS2606
+    vrf: NORTH
+    address: 10.20.0.22
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "2606"
+    rtr_port:
+      port: 1/1/2
+      tag_mode: tagged
+
+router_id: 10.0.2.5
+
+campus_router_id: 10.20.0.18
+
+omniswitch_ospf_interfaces:
+  - name: VL2505
+    area_id: 0.0.0.0
+    network: point-to-point
+    admin_state: enable
+  - name: VL2506
+    area_id: 0.0.0.0
+    network: point-to-point
+    admin_state: enable
+  - name: VL1205
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable
+  - name: VL1206
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable
+  - name: NS2605
+    vrf: NORTH
+    area_id: 0.0.0.0
+    network: point-to-point
+    admin_state: enable
+  - name: NS2606
+    vrf: NORTH
+    area_id: 0.0.0.0
+    network: point-to-point
+    admin_state: enable

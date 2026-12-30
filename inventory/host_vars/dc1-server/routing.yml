@@ -1,0 +1,42 @@
+---
+# VRFs, IP interfaces and OSPF
+
+omniswitch_vrfs:
+  - vrf_name: H110
+    profile: max
+  - vrf_name: H120
+    profile: max
+  - vrf_name: H130
+    profile: max
+
+omniswitch_l3_interfaces:
+  - name: SRV-110
+    vrf: H110
+    address: 192.168.110.250
+    mask: 255.255.255.0
+    type: vlan
+    port_id: "110"
+  - name: SRV-120
+    vrf: H120
+    address: 10.100.120.250
+    mask: 255.255.255.0
+    type: vlan
+    port_id: "120"
+  - name: SRV-130
+    vrf: H130
+    address: 10.100.130.250
+    mask: 255.255.255.0
+    type: vlan
+    port_id: "130"
+
+omniswitch_static_routes:
+  - vrf: H120
+    routes:
+      - dest: 0.0.0.0/0
+        next_hops:
+          - forward_router_address: 10.100.120.254
+  - vrf: H130
+    routes:
+      - dest: 0.0.0.0/0
+        next_hops:
+          - forward_router_address: 10.100.130.254

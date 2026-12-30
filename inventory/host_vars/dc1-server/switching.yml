@@ -1,0 +1,35 @@
+---
+# Link aggregates and VLANs
+
+omniswitch_lag_interfaces:
+  - agg_id: 1
+    type: lacp
+    size: 2
+    name: to dc1-leaf1 and dc1-leaf2
+    admin_state: enable
+    actor_admin_key: 1
+    members:
+      - member: 1/1/1
+      - member: 1/1/2
+
+omniswitch_vlans:
+  - vlan_id: 110
+    spanning_tree: disable
+  - vlan_id: 120
+    spanning_tree: disable
+  - vlan_id: 130
+    spanning_tree: disable
+
+omniswitch_l2_interfaces:
+  - vlan_id: 110
+    port_type: linkagg
+    port_number: "1"
+    mode: tagged
+  - vlan_id: 120
+    port_type: linkagg
+    port_number: "1"
+    mode: tagged
+  - vlan_id: 130
+    port_type: linkagg
+    port_number: "1"
+    mode: tagged

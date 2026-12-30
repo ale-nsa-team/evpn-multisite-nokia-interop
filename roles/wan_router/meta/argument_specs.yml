@@ -1,0 +1,71 @@
+---
+argument_specs:
+  main:
+    short_description: Configures a WAN core router, Nokia SR Linux or SR OS
+    options:
+      wan_router_ssh_timeout:
+        type: int
+        default: 300
+        description: Seconds to wait for SSH.
+      wan_router_provider:
+        type: str
+        choices:
+          - srlinux
+          - sros
+        default: srlinux
+        description: Operating system of the router.
+      wan_router_loopback:
+        type: str
+        required: true
+        description: Loopback address, also the OSPF router ID.
+      wan_router_links:
+        type: list
+        elements: dict
+        required: true
+        description: Links of the router.
+        options:
+          port:
+            type: int
+            required: true
+            description: Port number.
+          peer:
+            type: str
+            required: true
+            description: Device at the other end.
+          underlay:
+            type: dict
+            required: true
+            description: Network of the border leaf loopbacks.
+            options:
+              vlan:
+                type: int
+                required: true
+                description: VLAN of the link.
+              address:
+                type: str
+                required: true
+                description: IP address and prefix length.
+          campus:
+            type: dict
+            required: true
+            description: Network of the campus.
+            options:
+              vlan:
+                type: int
+                required: true
+                description: VLAN of the link.
+              address:
+                type: str
+                required: true
+                description: IP address and prefix length.
+      wan_router_campus_lan:
+        type: dict
+        default: {}
+        description: Port and address of the campus LAN.
+        options:
+          port:
+            type: int
+            description: Port number.
+          address:
+            type: str
+            description: IP address and prefix length.

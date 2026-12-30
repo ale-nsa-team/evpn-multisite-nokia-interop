@@ -1,0 +1,10 @@
+---
+# Configures the whole lab. The second run changes nothing.
+- name: Configure the WAN core
+  ansible.builtin.import_playbook: configure-wan.yml
+
+- name: Configure the OmniSwitch fabrics
+  ansible.builtin.import_playbook: configure-switches.yml
+
+- name: Connect the two sites
+  ansible.builtin.import_playbook: connect-sites.yml

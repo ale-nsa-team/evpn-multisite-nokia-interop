@@ -1,0 +1,8 @@
+---
+# VRFs, IP interfaces and OSPF
+
+omniswitch_vrfs:
+  - vrf_name: SERVERS
+    profile: max
+  - vrf_name: NORTH
+    profile: max

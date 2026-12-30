@@ -1,0 +1,13 @@
+---
+# System and ports
+
+omniswitch_lldp_global:
+  tlv_select:
+    management_address: true
+    port_description: true
+    system_name: true
+    system_description: true
+
+omniswitch_logging_global:
+  console:
+    state: disabled

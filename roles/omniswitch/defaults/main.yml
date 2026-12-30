@@ -1,0 +1,48 @@
+---
+# present: the switch gets the configuration below. absent: this configuration is removed.
+omniswitch_state: present
+# Remove from the switch what is no longer in the variables below
+omniswitch_prune: true
+# Save the configuration to flash after a change
+omniswitch_save: true
+
+# System and ports
+omniswitch_ssh_servers: local
+omniswitch_interfaces: []
+omniswitch_lldp_global: {}
+omniswitch_logging_global: {}
+omniswitch_igmp_snooping: {}
+
+# Link aggregates and VLANs
+omniswitch_lag_interfaces: []
+omniswitch_lacp_interfaces: []
+omniswitch_vlans: []
+omniswitch_l2_interfaces: []
+
+# VRFs, IP interfaces and routing
+omniswitch_vrfs: []
+omniswitch_l3_interfaces: []
+omniswitch_ospf: {}
+omniswitch_ospf_interfaces: []
+omniswitch_static_routes: []
+
+# BGP EVPN
+omniswitch_evpn: {}
+omniswitch_bgp: {}
+omniswitch_bgp_evpn_neighbors: []
+# Neighbors that this role creates but does not enable
+omniswitch_bgp_held_neighbors: []
+
+# VXLAN services
+omniswitch_services: []
+omniswitch_service_access_ports: []
+omniswitch_service_saps: []
+omniswitch_anycast_gateway_macs: []
+
+# Route policy, and routes between the VRFs and EVPN
+omniswitch_prefix_lists: []
+omniswitch_route_maps: []
+omniswitch_vrf_routes: []
+
+# Seconds to wait for SSH: a virtual device can answer some time after its boot
+omniswitch_ssh_timeout: 300

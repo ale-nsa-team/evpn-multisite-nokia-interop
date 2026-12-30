@@ -1,0 +1,11 @@
+---
+# BGP EVPN sessions that the switch must have in the established state
+lab_checks_bgp_sessions: 0
+# Traffic tests: from (host), to (address), name
+lab_checks_traffic: []
+# Seconds for each traffic test, the time to learn the addresses
+lab_checks_ping_time: 30
+# Name of the containers, before the name of the host
+lab_checks_container_prefix: clab-
+# Script that makes every host announce itself
+lab_checks_announce_script: "{{ playbook_dir }}/../scripts/announce-hosts.sh"

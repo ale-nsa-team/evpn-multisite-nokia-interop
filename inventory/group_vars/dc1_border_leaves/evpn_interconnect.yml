@@ -1,0 +1,7 @@
+---
+evpn_interconnect_local_vteps: [10.99.0.3, 10.99.0.4]
+evpn_interconnect_remote_subnet: 10.100.150.0/24
+evpn_interconnect_remote_vteps: [10.99.0.15, 10.99.0.16]
+
+# Metric of the server subnets announced to the campus: DC1 is preferred
+campus_metric: 10

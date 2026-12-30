@@ -1,0 +1,183 @@
+# OmniSwitch EVPN multi-site interop with Nokia SR Linux and SR OS.
+# WAN routers: Nokia SR OS (vSIM). Run ./deploy.sh --wan sros rather than this file directly:
+# it selects or builds the images, then runs Ansible.
+name: evpn-multisite
+
+topology:
+  kinds:
+    ale_vaos:
+      image: ${VAOS_IMAGE:=vrnetlab/ale_vaos:8.11.69.R02}
+      # SSH for Ansible, which does the rest
+      startup-config: scripts/aos-start.cfg
+      env:
+        CLAB_MGMT_PASSTHROUGH: "true"
+    nokia_sros:
+      image: ${SROS_IMAGE:=vrnetlab/nokia_sros:22.7.R2}
+      type: sr-1
+      license: ${SROS_LICENSE:=images/sros/license.txt}
+    linux:
+      image: ${HOST_IMAGE:=ghcr.io/srl-labs/network-multitool}
+      binds:
+        - scripts/host-net.sh:/host-net.sh:ro
+
+  nodes:
+    # DC1
+    dc1-spine1:
+      kind: ale_vaos
+    dc1-spine2:
+      kind: ale_vaos
+    dc1-leaf1:
+      kind: ale_vaos
+    dc1-leaf2:
+      kind: ale_vaos
+    dc1-bl1:
+      kind: ale_vaos
+    dc1-bl2:
+      kind: ale_vaos
+    dc1-server:
+      kind: ale_vaos
+    # DC2
+    dc2-spine1:
+      kind: ale_vaos
+    dc2-spine2:
+      kind: ale_vaos
+    dc2-leaf1:
+      kind: ale_vaos
+    dc2-leaf2:
+      kind: ale_vaos
+    dc2-bl1:
+      kind: ale_vaos
+    dc2-bl2:
+      kind: ale_vaos
+    # WAN core
+    wan1:
+      kind: nokia_sros
+    wan2:
+      kind: nokia_sros
+    wan3:
+      kind: nokia_sros
+    # Hosts: VLAN, address, gateway, MAC
+    dc1-h1:
+      kind: linux
+      exec:
+        - sh /host-net.sh 130 10.100.130.101/24 10.100.130.254 00:c1:ab:00:01:01
+    dc1-h2:
+      kind: linux
+      exec:
+        - sh /host-net.sh 120 10.100.120.102/24 10.100.120.254 00:c1:ab:00:01:02
+    dc1-h3:
+      kind: linux
+      exec:
+        - sh /host-net.sh 110 192.168.110.103/24 none 00:c1:ab:00:01:03
+    dc1-h4:
+      kind: linux
+      exec:
+        - sh /host-net.sh 140 10.100.140.104/24 10.100.140.254 00:c1:ab:00:01:04
+    dc2-h1:
+      kind: linux
+      exec:
+        - sh /host-net.sh 130 10.100.130.201/24 10.100.130.254 00:c1:ab:00:02:01
+    dc2-h2:
+      kind: linux
+      exec:
+        - sh /host-net.sh 120 10.100.120.202/24 10.100.120.254 00:c1:ab:00:02:02
+    dc2-h3:
+      kind: linux
+      exec:
+        - sh /host-net.sh 110 192.168.110.203/24 none 00:c1:ab:00:02:03
+    dc2-h4:
+      kind: linux
+      exec:
+        - sh /host-net.sh 150 10.100.150.204/24 10.100.150.254 00:c1:ab:00:02:04
+    dc2-vmhost:  # empty until playbooks/move-vm.yml moves dc1-h1 here
+      kind: linux
+      exec:
+        - ip link set eth1 down
+    campus:
+      kind: linux
+      exec:
+        - sh /host-net.sh untagged 172.16.250.10/24 172.16.250.1 00:c1:ab:00:03:01
+
+  links:
+    # AOS derives the switch MAC, router MAC and Ethernet segment IDs from the MAC of
+    # port 1/1/1. It is set here so that every switch has its own.
+    # DC1 fabric
+    - type: veth
+      endpoints:
+        - {node: dc1-spine1, interface: 1/1/1, mac: "aa:00:01:00:00:01"}
+        - {node: dc1-leaf1, interface: 1/1/5}
+    - endpoints: ["dc1-spine1:1/1/2", "dc1-leaf2:1/1/5"]
+    - endpoints: ["dc1-spine1:1/1/3", "dc1-bl1:1/1/5"]
+    - endpoints: ["dc1-spine1:1/1/4", "dc1-bl2:1/1/5"]
+    - type: veth
+      endpoints:
+        - {node: dc1-spine2, interface: 1/1/1, mac: "aa:00:02:00:00:01"}
+        - {node: dc1-leaf1, interface: 1/1/6}
+    - endpoints: ["dc1-spine2:1/1/2", "dc1-leaf2:1/1/6"]
+    - endpoints: ["dc1-spine2:1/1/3", "dc1-bl1:1/1/6"]
+    - endpoints: ["dc1-spine2:1/1/4", "dc1-bl2:1/1/6"]
+    # DC2 fabric
+    - type: veth
+      endpoints:
+        - {node: dc2-spine1, interface: 1/1/1, mac: "aa:00:07:00:00:01"}
+        - {node: dc2-leaf1, interface: 1/1/5}
+    - endpoints: ["dc2-spine1:1/1/2", "dc2-leaf2:1/1/5"]
+    - endpoints: ["dc2-spine1:1/1/3", "dc2-bl1:1/1/5"]
+    - endpoints: ["dc2-spine1:1/1/4", "dc2-bl2:1/1/5"]
+    - type: veth
+      endpoints:
+        - {node: dc2-spine2, interface: 1/1/1, mac: "aa:00:08:00:00:01"}
+        - {node: dc2-leaf1, interface: 1/1/6}
+    - endpoints: ["dc2-spine2:1/1/2", "dc2-leaf2:1/1/6"]
+    - endpoints: ["dc2-spine2:1/1/3", "dc2-bl1:1/1/6"]
+    - endpoints: ["dc2-spine2:1/1/4", "dc2-bl2:1/1/6"]
+    # Border leaves to WAN
+    - type: veth
+      endpoints:
+        - {node: dc1-bl1, interface: 1/1/1, mac: "aa:00:05:00:00:01"}
+        - {node: wan1, interface: eth1}
+    - endpoints: ["dc1-bl1:1/1/2", "wan2:eth1"]
+    - type: veth
+      endpoints:
+        - {node: dc1-bl2, interface: 1/1/1, mac: "aa:00:06:00:00:01"}
+        - {node: wan1, interface: eth2}
+    - endpoints: ["dc1-bl2:1/1/2", "wan2:eth2"]
+    - type: veth
+      endpoints:
+        - {node: dc2-bl1, interface: 1/1/1, mac: "aa:00:0b:00:00:01"}
+        - {node: wan2, interface: eth3}
+    - endpoints: ["dc2-bl1:1/1/2", "wan1:eth3"]
+    - type: veth
+      endpoints:
+        - {node: dc2-bl2, interface: 1/1/1, mac: "aa:00:0c:00:00:01"}
+        - {node: wan2, interface: eth4}
+    - endpoints: ["dc2-bl2:1/1/2", "wan1:eth4"]
+    # WAN ring and campus
+    - endpoints: ["wan1:eth5", "wan2:eth5"]
+    - endpoints: ["wan1:eth6", "wan3:eth1"]
+    - endpoints: ["wan2:eth6", "wan3:eth2"]
+    - endpoints: ["wan3:eth3", "campus:eth1"]
+    # Multi-homed server
+    - type: veth
+      endpoints:
+        - {node: dc1-server, interface: 1/1/1, mac: "aa:00:0d:00:00:01"}
+        - {node: dc1-leaf1, interface: 1/1/1, mac: "aa:00:03:00:00:01"}
+    - type: veth
+      endpoints:
+        - {node: dc1-server, interface: 1/1/2}
+        - {node: dc1-leaf2, interface: 1/1/1, mac: "aa:00:04:00:00:01"}
+    # Hosts
+    - endpoints: ["dc1-leaf1:1/1/10", "dc1-h1:eth1"]
+    - endpoints: ["dc1-leaf1:1/1/9", "dc1-h3:eth1"]
+    - endpoints: ["dc1-leaf2:1/1/10", "dc1-h2:eth1"]
+    - endpoints: ["dc1-leaf2:1/1/9", "dc1-h4:eth1"]
+    - endpoints: ["dc2-leaf1:1/1/10", "dc2-h1:eth1"]
+    - endpoints: ["dc2-leaf1:1/1/9", "dc2-h3:eth1"]
+    - endpoints: ["dc2-leaf1:1/1/8", "dc2-vmhost:eth1"]
+    - endpoints: ["dc2-leaf2:1/1/10", "dc2-h2:eth1"]
+    - endpoints: ["dc2-leaf2:1/1/9", "dc2-h4:eth1"]
+    # Port 1/1/1 is not cabled on these switches, but it still needs its own MAC
+    - type: dummy
+      endpoint: {node: dc2-leaf1, interface: 1/1/1, mac: "aa:00:09:00:00:01"}
+    - type: dummy
+      endpoint: {node: dc2-leaf2, interface: 1/1/1, mac: "aa:00:0a:00:00:01"}

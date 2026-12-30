@@ -1,0 +1,11 @@
+---
+evpn_interconnect_stretched_subnets: [10.100.120.0/24, 10.100.130.0/24]
+# The role omniswitch leaves these sessions down. evpn_interconnect enables them once
+# each site has converged.
+omniswitch_bgp_held_neighbors: "{{ evpn_interconnect_neighbors | map(attribute='neighbor_address') }}"
+
+# Inside the site: the sessions to the spines, and the other border leaf
+evpn_interconnect_site_neighbors: "{{ omniswitch_bgp['neighbors'] | rejectattr('peer_type', 'defined') }}"
+evpn_interconnect_site_peers: >-
+  {{ omniswitch_bgp['neighbors'] | selectattr('peer_type', 'defined') | map(attribute='neighbor_address')
+     | difference(omniswitch_bgp_held_neighbors) }}

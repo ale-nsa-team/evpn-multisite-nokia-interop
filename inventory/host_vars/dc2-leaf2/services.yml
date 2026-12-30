@@ -1,0 +1,20 @@
+---
+# VXLAN services (VLAN = VNI)
+
+omniswitch_service_access_ports:
+  - port: 1/1/9
+    vlan_xlation: enable
+    evpn_ethernet_segment: enable
+  - port: 1/1/10
+    vlan_xlation: enable
+    evpn_ethernet_segment: enable
+
+omniswitch_service_saps:
+  - service_id: 120
+    vrf: SERVERS
+    port: 1/1/10
+    sap_id: "120"
+  - service_id: 150
+    vrf: SERVERS
+    port: 1/1/9
+    sap_id: "150"

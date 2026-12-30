@@ -1,0 +1,94 @@
+---
+argument_specs:
+  main:
+    short_description: Enables the BGP EVPN sessions between the sites, once each site has converged
+    options:
+      evpn_interconnect_neighbors:
+        type: list
+        elements: dict
+        default: []
+        description: BGP neighbors in the other sites, with neighbor_address.
+      evpn_interconnect_vrf:
+        type: str
+        default: SERVERS
+        description: VRF of the servers.
+      evpn_interconnect_stretched_subnets:
+        type: list
+        elements: str
+        default: []
+        description: Subnets that exist in several sites.
+      evpn_interconnect_local_vteps:
+        type: list
+        elements: str
+        default: []
+        description: VTEP addresses of the leaves of this site.
+      evpn_interconnect_remote_subnet:
+        type: str
+        default: ''
+        description: A subnet that exists only in the other site.
+      evpn_interconnect_remote_vteps:
+        type: list
+        elements: str
+        default: []
+        description: VTEP addresses of the border leaves of the other site.
+      evpn_interconnect_timeout:
+        type: int
+        default: 600
+        description: Seconds to wait for the routes.
+      evpn_interconnect_always_enable:
+        type: bool
+        default: false
+        description: Enable the sessions between the sites in every case, and check the routes of this site last.
+  check:
+    short_description: Checks the routes of a border leaf, changes nothing
+    options:
+      evpn_interconnect_neighbors:
+        type: list
+        elements: dict
+        default: []
+        description: BGP neighbors in the other sites, with neighbor_address.
+      evpn_interconnect_vrf:
+        type: str
+        default: SERVERS
+        description: VRF of the servers.
+      evpn_interconnect_stretched_subnets:
+        type: list
+        elements: str
+        default: []
+        description: Subnets that exist in several sites.
+      evpn_interconnect_local_vteps:
+        type: list
+        elements: str
+        default: []
+        description: VTEP addresses of the leaves of this site.
+      evpn_interconnect_remote_subnet:
+        type: str
+        default: ''
+        description: A subnet that exists only in the other site.
+      evpn_interconnect_remote_vteps:
+        type: list
+        elements: str
+        default: []
+        description: VTEP addresses of the border leaves of the other site.
+      evpn_interconnect_timeout:
+        type: int
+        default: 600
+        description: Seconds to wait for the routes.
+  restart:
+    short_description: Restarts BGP with the interconnect down
+    options:
+      evpn_interconnect_neighbors:
+        type: list
+        elements: dict
+        default: []
+        description: BGP neighbors in the other sites, with neighbor_address.
+      evpn_interconnect_site_neighbors:
+        type: list
+        elements: dict
+        default: []
+        description: BGP neighbors inside the site, the spines, with neighbor_address.
+      evpn_interconnect_site_peers:
+        type: list
+        elements: str
+        default: []
+        description: Addresses of the other border leaves of the site.

@@ -1,0 +1,58 @@
+---
+# VRFs, IP interfaces and OSPF
+
+omniswitch_l3_interfaces:
+  - name: Loopback0
+    address: 10.0.2.2
+  - name: VL1202
+    address: 10.2.0.5
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1202"
+    rtr_port:
+      port: 1/1/1
+      tag_mode: tagged
+  - name: VL1204
+    address: 10.2.0.13
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1204"
+    rtr_port:
+      port: 1/1/2
+      tag_mode: tagged
+  - name: VL1206
+    address: 10.2.0.21
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1206"
+    rtr_port:
+      port: 1/1/3
+      tag_mode: tagged
+  - name: VL1208
+    address: 10.2.0.29
+    mask: 255.255.255.252
+    type: rtr-port
+    port_id: "1208"
+    rtr_port:
+      port: 1/1/4
+      tag_mode: tagged
+
+router_id: 10.0.2.2
+
+omniswitch_ospf_interfaces:
+  - name: VL1202
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable
+  - name: VL1204
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable
+  - name: VL1206
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable
+  - name: VL1208
+    area_id: 0.0.0.2
+    network: point-to-point
+    admin_state: enable

@@ -1,0 +1,18 @@
+---
+lab_checks_container_prefix: "{{ lab_container_prefix }}"
+lab_checks_traffic:
+  - {from: dc1-h1, to: 10.100.130.254, name: gateway in DC1}
+  - {from: dc2-h1, to: 10.100.130.254, name: same gateway in DC2}
+  - {from: dc1-h2, to: 10.100.120.250, name: "multi-homed server, same subnet"}
+  - {from: dc1-h4, to: 10.100.130.101, name: routed inside DC1}
+  - {from: dc1-h1, to: 10.100.130.201, name: VLAN 130 stretched between the sites}
+  - {from: dc1-h2, to: 10.100.120.202, name: VLAN 120 stretched between the sites}
+  - {from: dc1-h3, to: 192.168.110.203, name: "VLAN 110, Layer 2 only, stretched"}
+  - {from: dc2-h1, to: 10.100.130.250, name: DC2 to the multi-homed server in DC1}
+  - {from: dc1-h4, to: 10.100.150.204, name: "routed, DC1 subnet to DC2 subnet"}
+  - {from: dc2-h4, to: 10.100.130.101, name: "routed, DC2 subnet to a DC1 host"}
+  - {from: dc2-h2, to: 10.100.130.101, name: routed between two stretched subnets}
+  - {from: campus, to: 10.100.140.104, name: campus to a DC1 subnet}
+  - {from: campus, to: 10.100.150.204, name: campus to a DC2 subnet}
+  - {from: campus, to: 10.100.120.102, name: "campus to a stretched subnet, host in DC1"}
+  - {from: campus, to: 10.100.130.201, name: "campus to a stretched subnet, host in DC2"}

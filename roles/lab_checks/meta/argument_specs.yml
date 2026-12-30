@@ -1,0 +1,46 @@
+---
+argument_specs:
+  main:
+    short_description: Checks the BGP sessions and the routes of a switch
+    options:
+      lab_checks_bgp_sessions:
+        type: int
+        default: 0
+        description: BGP EVPN sessions that must be established.
+  report:
+    short_description: Tests the traffic and gives the result of all the checks
+    options:
+      lab_checks_switches:
+        type: list
+        elements: str
+        required: true
+        description: Switches that were checked.
+      lab_checks_traffic:
+        type: list
+        elements: dict
+        default: []
+        description: Traffic tests.
+        options:
+          from:
+            type: str
+            required: true
+            description: Host that sends.
+          to:
+            type: str
+            required: true
+            description: Address to reach.
+          name:
+            type: str
+            required: true
+            description: What is tested.
+      lab_checks_ping_time:
+        type: int
+        default: 30
+        description: Seconds for each traffic test.
+      lab_checks_container_prefix:
+        type: str
+        default: clab-
+        description: Start of the container names.
+      lab_checks_announce_script:
+        type: path
+        description: Script that makes every host announce itself.

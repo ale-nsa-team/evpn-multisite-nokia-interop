@@ -1,0 +1,6 @@
+---
+- name: srlinux | Interfaces and network instances
+  nokia.srlinux.config:
+    # replace: what is not in the variables is removed from these paths
+    replace: "{{ lookup('ansible.builtin.template', 'srlinux.yml.j2') | from_yaml }}"
+    save_when: changed

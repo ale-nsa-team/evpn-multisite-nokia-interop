@@ -1,0 +1,50 @@
+---
+- name: Wait until the switch answers on SSH
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: "{{ ansible_port | default(22) }}"
+    search_regex: SSH
+    timeout: "{{ omniswitch_ssh_timeout }}"
+  delegate_to: localhost
+  vars:
+    ansible_connection: local
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tags: always
+
+- name: Read the configuration of the switch
+  ale.aos8.aos8_facts:
+    gather_subset: min
+    gather_network_resources: "{{ __omniswitch_resources }}"
+  tags: always
+
+- name: Remove what is no longer wanted
+  ansible.builtin.import_tasks: prune.yml
+  when: omniswitch_prune | bool or not __omniswitch_present | bool
+  tags: omniswitch_prune
+
+- name: Configure the switch
+  when: __omniswitch_present | bool
+  block:
+    - name: Configure the system and the ports
+      ansible.builtin.import_tasks: system.yml
+      tags: omniswitch_system
+
+    - name: Configure the link aggregates and the VLANs
+      ansible.builtin.import_tasks: switching.yml
+      tags: omniswitch_switching
+
+    - name: Configure the VRFs, the route policy, the IP interfaces and OSPF
+      ansible.builtin.import_tasks: routing.yml
+      tags: omniswitch_routing
+
+    - name: Configure BGP EVPN
+      ansible.builtin.import_tasks: bgp_evpn.yml
+      tags: omniswitch_bgp_evpn
+
+    - name: Configure the VXLAN services
+      ansible.builtin.import_tasks: services.yml
+      tags: omniswitch_services
+
+    - name: Configure the routes between the VRFs and EVPN
+      ansible.builtin.import_tasks: route_policy.yml
+      tags: omniswitch_route_policy

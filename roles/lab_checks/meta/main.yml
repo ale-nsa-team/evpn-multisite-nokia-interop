@@ -1,0 +1,9 @@
+---
+galaxy_info:
+  role_name: lab_checks
+  author: Mathias Guillemot
+  company: Alcatel-Lucent Enterprise
+  description: Checks the EVPN multi-site lab
+  license: MIT
+  min_ansible_version: '2.20'
+dependencies: []

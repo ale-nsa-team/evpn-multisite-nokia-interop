@@ -1,0 +1,21 @@
+---
+# VRFs, IP interfaces and OSPF
+
+omniswitch_ospf:
+  router_id: "{{ router_id }}"
+  admin_state: enable
+  areas:
+    - area_id: 0.0.0.0
+    - area_id: 0.0.0.2
+      type: stub
+      summary: disable
+      default_metric: false
+  vrfs:
+    - vrf: NORTH
+      router_id: "{{ campus_router_id }}"
+      admin_state: enable
+      areas:
+        - area_id: 0.0.0.0
+      redistribute:
+        - protocol: import
+          route_map: DC-TO-WAN

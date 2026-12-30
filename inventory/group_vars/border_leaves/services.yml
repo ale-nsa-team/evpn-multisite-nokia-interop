@@ -1,0 +1,14 @@
+---
+# VXLAN services (VLAN = VNI)
+
+omniswitch_services:
+  - service_id: 300
+    vxlan_id: 300
+    vrf_name: SERVERS
+    description: L3 VNI
+    vpn_type: fabric-vpn
+    bgp_evpn: enable
+    vlan_xlation: enable
+    redist_source_vrf:
+      - vrf_name: NORTH
+        route_map: NS-TO-DC

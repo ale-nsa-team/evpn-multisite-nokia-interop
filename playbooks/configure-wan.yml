@@ -1,0 +1,6 @@
+---
+- name: Configure the WAN routers
+  hosts: wan
+  gather_facts: false
+  roles:
+    - role: wan_router

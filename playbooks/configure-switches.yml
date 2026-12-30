@@ -1,0 +1,6 @@
+---
+- name: Configure the switches
+  hosts: switches
+  gather_facts: false
+  roles:
+    - role: omniswitch

@@ -1,0 +1,5 @@
+---
+# System and ports
+
+omniswitch_igmp_snooping:
+  snooping: true

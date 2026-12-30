@@ -1,0 +1,12 @@
+---
+# System and ports
+
+omniswitch_interfaces:
+  - name: 1/1/1
+    description: to wan1
+  - name: 1/1/2
+    description: to wan2
+  - name: 1/1/5
+    description: to dc1-spine1
+  - name: 1/1/6
+    description: to dc1-spine2

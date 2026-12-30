@@ -1,0 +1,46 @@
+---
+# BGP EVPN
+
+omniswitch_bgp:
+  as_number: "65100"
+  evpn_fabric_as_number: "65102"
+  admin_state: enable
+  neighbors:
+    - neighbor_address: 10.0.1.1
+      remote_as: "65100"
+      update_source: Loopback0
+      admin_state: enable
+    - neighbor_address: 10.0.1.2
+      remote_as: "65100"
+      update_source: Loopback0
+      admin_state: enable
+    - neighbor_address: 10.0.1.5
+      remote_as: "65101"
+      update_source: Loopback0
+      peer_type: fabric
+      ebgp_multihop: 10
+      admin_state: enable
+    - neighbor_address: 10.0.2.5
+      remote_as: "65201"
+      update_source: Loopback0
+      peer_type: fabric
+      ebgp_multihop: 10
+      admin_state: enable
+    - neighbor_address: 10.0.2.6
+      remote_as: "65202"
+      update_source: Loopback0
+      peer_type: fabric
+      ebgp_multihop: 10
+      admin_state: enable
+
+omniswitch_bgp_evpn_neighbors:
+  - neighbor_address: 10.0.1.1
+    activate: true
+  - neighbor_address: 10.0.1.2
+    activate: true
+  - neighbor_address: 10.0.1.5
+    activate: true
+  - neighbor_address: 10.0.2.5
+    activate: true
+  - neighbor_address: 10.0.2.6
+    activate: true

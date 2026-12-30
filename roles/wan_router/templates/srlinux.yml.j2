@@ -1,0 +1,75 @@
+{# One path for each interface and each network instance #}
+{% macro subinterface(index, address, tagged) %}
+      - index: {{ index }}
+        ip-mtu: 1500
+        ipv4:
+          admin-state: enable
+          address:
+            - ip-prefix: {{ address }}
+{% if tagged %}
+        vlan:
+          encap:
+            single-tagged:
+              vlan-id: {{ index }}
+{% endif %}
+{% endmacro %}
+{% macro network_instance(name, type, network, passive) %}
+- path: /network-instance[name={{ name }}]
+  value:
+    type: {{ type }}
+    admin-state: enable
+    interface:
+{% for link in wan_router_links %}
+      - name: ethernet-1/{{ link['port'] }}.{{ link[network]['vlan'] }}
+{% endfor %}
+{% for interface in passive %}
+      - name: {{ interface }}
+{% endfor %}
+    protocols:
+      ospf:
+        instance:
+          - name: main
+            admin-state: enable
+            version: ospf-v2
+            router-id: {{ wan_router_loopback }}
+            area:
+              - area-id: 0.0.0.0
+                interface:
+{% for link in wan_router_links %}
+                  - interface-name: ethernet-1/{{ link['port'] }}.{{ link[network]['vlan'] }}
+                    interface-type: point-to-point
+{% endfor %}
+{% for interface in passive %}
+                  - interface-name: {{ interface }}
+                    passive: true
+{% endfor %}
+{% endmacro %}
+{% for link in wan_router_links %}
+- path: /interface[name=ethernet-1/{{ link['port'] }}]
+  value:
+    description: to {{ link['peer'] }}
+    admin-state: enable
+    vlan-tagging: true
+    subinterface:
+{{ subinterface(link['underlay']['vlan'], link['underlay']['address'], true) -}}
+{{ subinterface(link['campus']['vlan'], link['campus']['address'], true) -}}
+{% endfor %}
+{% if wan_router_campus_lan %}
+- path: /interface[name=ethernet-1/{{ wan_router_campus_lan['port'] }}]
+  value:
+    description: campus LAN
+    admin-state: enable
+    subinterface:
+{{ subinterface(0, wan_router_campus_lan['address'], false) -}}
+{% endif %}
+- path: /interface[name=system0]
+  value:
+    admin-state: enable
+    subinterface:
+      - index: 0
+        ipv4:
+          admin-state: enable
+          address:
+            - ip-prefix: {{ wan_router_loopback }}/32
+{{ network_instance('default', 'default', 'underlay', ['system0.0']) -}}
+{{ network_instance('CAMPUS', 'ip-vrf', 'campus', ['ethernet-1/%s.0' % wan_router_campus_lan['port']] if wan_router_campus_lan else []) -}}

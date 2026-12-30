@@ -1,0 +1,10 @@
+---
+# VRFs, IP interfaces and OSPF
+
+omniswitch_ospf:
+  router_id: "{{ router_id }}"
+  admin_state: enable
+  areas:
+    - area_id: 0.0.0.1
+      type: stub
+      default_metric: false

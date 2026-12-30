@@ -1,0 +1,7 @@
+---
+# Entry point: sets evpn_interconnect_local_ok and evpn_interconnect_remote_ok, changes nothing
+- name: check | Read the routes of the local subnets
+  ansible.builtin.include_tasks: local_routes.yml
+
+- name: check | Read the route to the other site
+  ansible.builtin.include_tasks: remote_routes.yml

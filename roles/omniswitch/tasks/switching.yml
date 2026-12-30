@@ -1,0 +1,28 @@
+---
+- name: switching | Link aggregates and their ports
+  ale.aos8.aos8_lag_interfaces:
+    config: "{{ omniswitch_lag_interfaces }}"
+    state: replaced
+  when: omniswitch_lag_interfaces | length > 0
+  notify: Save the configuration
+
+- name: switching | LACP settings of the ports
+  ale.aos8.aos8_lacp_interfaces:
+    config: "{{ omniswitch_lacp_interfaces }}"
+    state: replaced
+  when: omniswitch_lacp_interfaces | length > 0
+  notify: Save the configuration
+
+- name: switching | VLANs
+  ale.aos8.aos8_vlans:
+    config: "{{ omniswitch_vlans }}"
+    state: replaced
+  when: omniswitch_vlans | length > 0
+  notify: Save the configuration
+
+- name: switching | VLANs on the ports and the link aggregates
+  ale.aos8.aos8_l2_interfaces:
+    config: "{{ omniswitch_l2_interfaces }}"
+    state: replaced
+  when: omniswitch_l2_interfaces | length > 0
+  notify: Save the configuration

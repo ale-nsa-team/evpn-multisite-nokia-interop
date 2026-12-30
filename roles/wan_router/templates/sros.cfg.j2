@@ -1,0 +1,57 @@
+{# MD-CLI commands #}
+{% for link in wan_router_links %}
+{% set port = '1/1/c%s' % link['port'] %}
+/configure port {{ port }} admin-state enable
+/configure port {{ port }} connector breakout c1-100g
+/configure port {{ port }}/1 admin-state enable
+/configure port {{ port }}/1 description "to {{ link['peer'] }}"
+/configure port {{ port }}/1 ethernet mode hybrid
+/configure port {{ port }}/1 ethernet encap-type dot1q
+{% endfor %}
+{% if wan_router_campus_lan %}
+{% set port = '1/1/c%s' % wan_router_campus_lan['port'] %}
+/configure port {{ port }} admin-state enable
+/configure port {{ port }} connector breakout c1-100g
+/configure port {{ port }}/1 admin-state enable
+/configure port {{ port }}/1 description "campus LAN"
+/configure port {{ port }}/1 ethernet mode access
+{% endif %}
+/configure router "Base" interface "system" ipv4 primary address {{ wan_router_loopback }}
+/configure router "Base" interface "system" ipv4 primary prefix-length 32
+{% for link in wan_router_links %}
+{% set address, length = link['underlay']['address'].split('/') %}
+/configure router "Base" interface "to-{{ link['peer'] }}" port 1/1/c{{ link['port'] }}/1:{{ link['underlay']['vlan'] }}
+/configure router "Base" interface "to-{{ link['peer'] }}" ip-mtu 1500
+/configure router "Base" interface "to-{{ link['peer'] }}" ipv4 primary address {{ address }}
+/configure router "Base" interface "to-{{ link['peer'] }}" ipv4 primary prefix-length {{ length }}
+{% endfor %}
+/configure router "Base" ospf 0 admin-state enable
+/configure router "Base" ospf 0 router-id {{ wan_router_loopback }}
+/configure router "Base" ospf 0 area 0.0.0.0 interface "system" passive true
+{% for link in wan_router_links %}
+/configure router "Base" ospf 0 area 0.0.0.0 interface "to-{{ link['peer'] }}" interface-type point-to-point
+{% endfor %}
+/configure service vprn "CAMPUS" admin-state enable
+/configure service vprn "CAMPUS" service-id 100
+/configure service vprn "CAMPUS" customer "1"
+/configure service vprn "CAMPUS" router-id {{ wan_router_loopback }}
+{% for link in wan_router_links %}
+{% set address, length = link['campus']['address'].split('/') %}
+/configure service vprn "CAMPUS" interface "to-{{ link['peer'] }}" ip-mtu 1500
+/configure service vprn "CAMPUS" interface "to-{{ link['peer'] }}" ipv4 primary address {{ address }}
+/configure service vprn "CAMPUS" interface "to-{{ link['peer'] }}" ipv4 primary prefix-length {{ length }}
+/configure service vprn "CAMPUS" interface "to-{{ link['peer'] }}" sap 1/1/c{{ link['port'] }}/1:{{ link['campus']['vlan'] }} admin-state enable
+{% endfor %}
+{% if wan_router_campus_lan %}
+{% set address, length = wan_router_campus_lan['address'].split('/') %}
+/configure service vprn "CAMPUS" interface "campus" ipv4 primary address {{ address }}
+/configure service vprn "CAMPUS" interface "campus" ipv4 primary prefix-length {{ length }}
+/configure service vprn "CAMPUS" interface "campus" sap 1/1/c{{ wan_router_campus_lan['port'] }}/1 admin-state enable
+{% endif %}
+/configure service vprn "CAMPUS" ospf 0 admin-state enable
+{% for link in wan_router_links %}
+/configure service vprn "CAMPUS" ospf 0 area 0.0.0.0 interface "to-{{ link['peer'] }}" interface-type point-to-point
+{% endfor %}
+{% if wan_router_campus_lan %}
+/configure service vprn "CAMPUS" ospf 0 area 0.0.0.0 interface "campus" passive true
+{% endif %}

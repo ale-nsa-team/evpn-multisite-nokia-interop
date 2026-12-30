@@ -1,0 +1,94 @@
+---
+# Route policy, and routes between the VRFs and EVPN
+
+omniswitch_prefix_lists:
+  - vrf: NORTH
+    afi: ipv4
+    prefix_lists:
+      - name: DC-SUBNETS
+        entries:
+          - prefix: 10.100.120.0/24
+            action: permit
+          - prefix: 10.100.130.0/24
+            action: permit
+          - prefix: 10.100.140.0/24
+            action: permit
+          - prefix: 10.100.150.0/24
+            action: permit
+      - name: CAMPUS
+        entries:
+          - prefix: 172.16.0.0/12
+            action: permit
+            le: 32
+  - vrf: SERVERS
+    afi: ipv4
+    prefix_lists:
+      - name: DC-SUBNETS
+        entries:
+          - prefix: 10.100.120.0/24
+            action: permit
+          - prefix: 10.100.130.0/24
+            action: permit
+          - prefix: 10.100.140.0/24
+            action: permit
+          - prefix: 10.100.150.0/24
+            action: permit
+
+omniswitch_route_maps:
+  - vrf: NORTH
+    route_map: DC-TO-WAN
+    entries:
+      - sequence: 10
+        action: permit
+        match:
+          ip:
+            address:
+              prefix_lists:
+                - DC-SUBNETS
+        set:
+          metric:
+            value: "{{ campus_metric }}"
+            effect: replace
+  - vrf: NORTH
+    route_map: NS-TO-DC
+    entries:
+      - sequence: 10
+        action: permit
+        match:
+          ip:
+            address:
+              prefix_lists:
+                - CAMPUS
+  - vrf: SERVERS
+    route_map: BL-EXPORT
+    entries:
+      - sequence: 10
+        action: deny
+        match:
+          ip:
+            address:
+              prefix_lists:
+                - DC-SUBNETS
+      - sequence: 20
+        action: permit
+
+omniswitch_vrf_routes:
+  - name: NORTH
+    address_families:
+      - afi: ipv4
+        distance: 100
+        export:
+          route_map: NS-TO-DC
+          to_all_vrfs: false
+        import:
+          - evi: 300
+  - name: SERVERS
+    address_families:
+      - afi: ipv4
+        distance: 100
+        export:
+          route_map: BL-EXPORT
+          to_all_vrfs: false
+        import:
+          - vrf: NORTH
+          - evi: 300

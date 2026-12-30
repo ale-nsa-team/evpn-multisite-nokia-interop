@@ -1,0 +1,146 @@
+---
+argument_specs:
+  main:
+    short_description: Configures an OmniSwitch from structured variables
+    options:
+      omniswitch_state:
+        type: str
+        choices:
+          - present
+          - absent
+        default: present
+        description: With absent, the role removes the configuration that its modules manage.
+      omniswitch_prune:
+        type: bool
+        default: true
+        description: Remove from the switch what is no longer in the variables.
+      omniswitch_save:
+        type: bool
+        default: true
+        description: Save the configuration to flash after a change.
+      omniswitch_ssh_timeout:
+        type: int
+        default: 300
+        description: Seconds to wait for SSH.
+      omniswitch_ssh_servers:
+        type: str
+        default: local
+        description: Servers that authenticate the SSH sessions.
+      omniswitch_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: Physical ports. Same format as config of the module ale.aos8.aos8_interfaces.
+      omniswitch_lldp_global:
+        type: dict
+        default: {}
+        description: LLDP of the switch. Same format as config of the module ale.aos8.aos8_lldp_global.
+      omniswitch_logging_global:
+        type: dict
+        default: {}
+        description: Logs on the console. Same format as config of the module ale.aos8.aos8_logging_global.
+      omniswitch_igmp_snooping:
+        type: dict
+        default: {}
+        description: IP multicast switching. Same format as config of the module ale.aos8.aos8_igmp_snooping.
+      omniswitch_lag_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: Link aggregates and their ports. Same format as config of the module ale.aos8.aos8_lag_interfaces.
+      omniswitch_lacp_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: LACP settings of the ports. Same format as config of the module ale.aos8.aos8_lacp_interfaces.
+      omniswitch_vlans:
+        type: list
+        elements: dict
+        default: []
+        description: VLANs. Same format as config of the module ale.aos8.aos8_vlans.
+      omniswitch_l2_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: VLANs on the ports and the link aggregates. Same format as config of the module ale.aos8.aos8_l2_interfaces.
+      omniswitch_vrfs:
+        type: list
+        elements: dict
+        default: []
+        description: VRFs. Same format as config of the module ale.aos8.aos8_vrf.
+      omniswitch_l3_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: IP interfaces. The ones with type service are created after the services. Same format as config
+          of the module ale.aos8.aos8_l3_interfaces.
+      omniswitch_ospf:
+        type: dict
+        default: {}
+        description: OSPF and its areas, without the interfaces. Same format as config of the module ale.aos8.aos8_ospfv2.
+      omniswitch_ospf_interfaces:
+        type: list
+        elements: dict
+        default: []
+        description: OSPF interfaces. Same format as config of the module ale.aos8.aos8_ospf_interfaces.
+      omniswitch_static_routes:
+        type: list
+        elements: dict
+        default: []
+        description: Static routes. Same format as config of the module ale.aos8.aos8_static_routes.
+      omniswitch_evpn:
+        type: dict
+        default: {}
+        description: Role, site and pod of the switch in the fabric. Same format as config of the module ale.aos8.aos8_evpn_global.
+      omniswitch_bgp:
+        type: dict
+        default: {}
+        description: BGP and its neighbors. Same format as config of the module ale.aos8.aos8_bgp_global.
+      omniswitch_bgp_evpn_neighbors:
+        type: list
+        elements: dict
+        default: []
+        description: Neighbors that exchange EVPN routes, with neighbor_address and activate.
+      omniswitch_bgp_held_neighbors:
+        type: list
+        elements: str
+        default: []
+        description: Neighbors that the role creates but does not enable. A session that is already enabled stays
+          up.
+      omniswitch_services:
+        type: list
+        elements: dict
+        default: []
+        description: VXLAN services. Same format as config of the module ale.aos8.aos8_service_vxlan.
+      omniswitch_service_access_ports:
+        type: list
+        elements: dict
+        default: []
+        description: Access ports. Same format as config of the module ale.aos8.aos8_service_access.
+      omniswitch_service_saps:
+        type: list
+        elements: dict
+        default: []
+        description: 'Service access points: the service of each port and VLAN. Same format as config of the
+          module ale.aos8.aos8_service_sap.'
+      omniswitch_anycast_gateway_macs:
+        type: list
+        elements: dict
+        default: []
+        description: MAC address of the anycast gateways of each VRF. Same format as config of the module ale.aos8.aos8_ip_anycast_gateway_mac.
+      omniswitch_prefix_lists:
+        type: list
+        elements: dict
+        default: []
+        description: Prefix lists of each VRF. A prefix alone is an exact match, le 32 adds its subnets. Same format
+          as config of the module ale.aos8.aos8_prefix_lists.
+      omniswitch_route_maps:
+        type: list
+        elements: dict
+        default: []
+        description: Route maps. Same format as config of the module ale.aos8.aos8_route_maps.
+      omniswitch_vrf_routes:
+        type: list
+        elements: dict
+        default: []
+        description: Routes that the VRFs export and import. Same format as config of the module ale.aos8.aos8_vrf_address_family.

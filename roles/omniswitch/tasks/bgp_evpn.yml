@@ -1,0 +1,51 @@
+---
+- name: bgp_evpn | Role of the switch in the fabric
+  ale.aos8.aos8_evpn_global:
+    config: "{{ omniswitch_evpn }}"
+    state: replaced
+  when: omniswitch_evpn | length > 0
+  notify: Save the configuration
+
+# The EVPN address family comes before the neighbors of the fabric type
+- name: bgp_evpn | Autonomous system of BGP
+  ale.aos8.aos8_bgp_global:
+    config: "{{ omniswitch_bgp | dict2items | rejectattr('key', 'in', ['neighbors', 'admin_state']) | items2dict }}"
+    state: merged
+  when: omniswitch_bgp | length > 0
+  notify: Save the configuration
+
+- name: bgp_evpn | EVPN address family
+  ale.aos8.aos8_bgp_address_family:
+    config:
+      address_family:
+        - afi: l2vpn
+          safi: evpn
+    state: merged
+  when: omniswitch_bgp_evpn_neighbors | length > 0
+  notify: Save the configuration
+
+- name: bgp_evpn | BGP and its neighbors
+  ale.aos8.aos8_bgp_global:
+    config: "{{ omniswitch_bgp | omniswitch_bgp_unchanged_sessions(__omniswitch_current['bgp_global'], omniswitch_bgp_held_neighbors) }}"
+    state: replaced
+  when: omniswitch_bgp | length > 0
+  notify: Save the configuration
+
+- name: bgp_evpn | EVPN routes of the neighbors
+  ale.aos8.aos8_bgp_address_family:
+    config:
+      address_family:
+        - afi: l2vpn
+          safi: evpn
+          neighbors: "{{ omniswitch_bgp_evpn_neighbors }}"
+    state: replaced
+  when: omniswitch_bgp_evpn_neighbors | length > 0
+  notify: Save the configuration
+
+- name: bgp_evpn | Administrative state of BGP
+  ale.aos8.aos8_bgp_global:
+    config:
+      admin_state: "{{ omniswitch_bgp['admin_state'] | default('enable') }}"
+    state: merged
+  when: omniswitch_bgp | length > 0
+  notify: Save the configuration

@@ -1,0 +1,35 @@
+---
+- name: services | VXLAN services
+  ale.aos8.aos8_service_vxlan:
+    config: "{{ omniswitch_services }}"
+    state: replaced
+  when: omniswitch_services | length > 0
+  notify: Save the configuration
+
+- name: services | Access ports
+  ale.aos8.aos8_service_access:
+    config: "{{ omniswitch_service_access_ports }}"
+    state: replaced
+  when: omniswitch_service_access_ports | length > 0
+  notify: Save the configuration
+
+- name: services | Service access points
+  ale.aos8.aos8_service_sap:
+    config: "{{ omniswitch_service_saps }}"
+    state: replaced
+  when: omniswitch_service_saps | length > 0
+  notify: Save the configuration
+
+- name: services | MAC address of the anycast gateways
+  ale.aos8.aos8_ip_anycast_gateway_mac:
+    config: "{{ omniswitch_anycast_gateway_macs }}"
+    state: replaced
+  when: omniswitch_anycast_gateway_macs | length > 0
+  notify: Save the configuration
+
+- name: services | IP interfaces of the services
+  ale.aos8.aos8_l3_interfaces:
+    config: "{{ __omniswitch_service_interfaces }}"
+    state: replaced
+  when: __omniswitch_service_interfaces | length > 0
+  notify: Save the configuration

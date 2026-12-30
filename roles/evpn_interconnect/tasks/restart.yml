@@ -1,0 +1,50 @@
+---
+# Entry point: restarts BGP with the interconnect down. Run main.yml after it.
+# The order is the one of a deployment: the border leaves of a site know each other first,
+# then they learn the routes of their leaves.
+- name: restart | Restart BGP
+  block:
+    - name: restart | Disable the BGP sessions, except to the border leaves of this site
+      ale.aos8.aos8_bgp_global:
+        config:
+          neighbors: "{{ __evpn_interconnect_later | map('combine', {'admin_state': 'disable'}) }}"
+        state: merged
+      vars:
+        __evpn_interconnect_later: "{{ evpn_interconnect_neighbors + evpn_interconnect_site_neighbors }}"
+
+    - name: restart | Disable BGP
+      ale.aos8.aos8_bgp_global:
+        config:
+          admin_state: disable
+        state: merged
+
+    - name: restart | Let the other switches notice
+      ansible.builtin.pause:
+        seconds: 10
+
+    - name: restart | Enable BGP
+      ale.aos8.aos8_bgp_global:
+        config:
+          admin_state: enable
+        state: merged
+
+    - name: restart | Wait for the border leaves of this site
+      ale.aos8.aos8_command:
+        commands: show ip bgp neighbors
+      register: __evpn_interconnect_bgp
+      until: evpn_interconnect_site_peers | difference(__evpn_interconnect_up) | length == 0
+      retries: 24
+      delay: 5
+      vars:
+        __evpn_interconnect_up: "{{ __evpn_interconnect_bgp.stdout | default(['']) | first | regex_findall('(?m)^ *([0-9.]+) .* established ') }}"
+
+    - name: restart | Let them exchange their routes
+      ansible.builtin.pause:
+        seconds: 15
+  always:
+    - name: restart | Enable BGP and the sessions inside the site
+      ale.aos8.aos8_bgp_global:
+        config:
+          admin_state: enable
+          neighbors: "{{ evpn_interconnect_site_neighbors | map('combine', {'admin_state': 'enable'}) }}"
+        state: merged

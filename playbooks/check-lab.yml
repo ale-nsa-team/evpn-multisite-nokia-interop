@@ -1,0 +1,17 @@
+---
+- name: Check the switches
+  hosts: fabric
+  gather_facts: false
+  roles:
+    - role: lab_checks
+
+- name: Check the traffic and give the result
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Test the traffic and report
+      ansible.builtin.import_role:
+        name: lab_checks
+        tasks_from: report.yml
+      vars:
+        lab_checks_switches: "{{ groups['fabric'] }}"

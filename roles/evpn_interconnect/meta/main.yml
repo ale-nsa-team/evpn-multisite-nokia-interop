@@ -1,0 +1,9 @@
+---
+galaxy_info:
+  role_name: evpn_interconnect
+  author: Mathias Guillemot
+  company: Alcatel-Lucent Enterprise
+  description: Connects EVPN sites through their border leaves
+  license: MIT
+  min_ansible_version: '2.20'
+dependencies: []

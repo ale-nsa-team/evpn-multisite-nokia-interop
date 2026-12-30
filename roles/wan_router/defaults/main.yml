@@ -1,0 +1,12 @@
+---
+# srlinux or sros
+wan_router_provider: srlinux
+wan_router_loopback: ""
+# Links to the border leaves and to the other WAN routers, with one VLAN for the
+# underlay and one for the campus network
+wan_router_links: []
+# LAN of the campus: port and address. Empty when the router has none.
+wan_router_campus_lan: {}
+
+# Seconds to wait for SSH: a virtual device can answer some time after its boot
+wan_router_ssh_timeout: 300

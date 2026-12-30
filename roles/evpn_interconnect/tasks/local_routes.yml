@@ -1,0 +1,23 @@
+---
+- name: local_routes | Wait until the stretched subnets use the leaves of this site only
+  ale.aos8.aos8_command:
+    commands: "{{ evpn_interconnect_stretched_subnets | map('regex_replace', '^', 'vrf ' ~ evpn_interconnect_vrf ~ ' show ip router database dest ') }}"
+  register: __evpn_interconnect_local
+  until: __evpn_interconnect_ok
+  retries: "{{ evpn_interconnect_timeout | int // 10 }}"
+  delay: 10
+  failed_when: false
+  vars: &paths
+    # destination and gateway of the routes in use. The answer also has the host routes of the subnet: they do not count
+    __evpn_interconnect_routes: >-
+      {{ __evpn_interconnect_local.stdout | default([]) | join('\n') | regex_findall('(?m)^ *\+ *([0-9./]+) +([0-9.]+) ')
+         | selectattr(0, 'in', evpn_interconnect_stretched_subnets) }}
+    # each subnet is known, with no path through the other site or through the border leaf itself
+    __evpn_interconnect_ok: >-
+      {{ evpn_interconnect_stretched_subnets | difference(__evpn_interconnect_routes | map('first')) | length == 0
+         and __evpn_interconnect_routes | map('last') | difference(evpn_interconnect_local_vteps) | length == 0 }}
+
+- name: local_routes | Keep the result
+  ansible.builtin.set_fact:
+    evpn_interconnect_local_ok: "{{ __evpn_interconnect_ok }}"
+  vars: *paths

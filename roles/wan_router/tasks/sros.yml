@@ -1,0 +1,17 @@
+---
+- name: sros | Wait until the router answers on SSH
+  ansible.builtin.wait_for:
+    host: "{{ ansible_host }}"
+    port: "{{ ansible_port | default(22) }}"
+    search_regex: SSH
+    timeout: "{{ wan_router_ssh_timeout }}"
+  delegate_to: localhost
+  vars:
+    ansible_connection: local
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+# nokia.sros provides the connection (ansible_network_os: nokia.sros.md).
+# It has no configuration module: Nokia documents cli_config for this.
+- name: sros | Ports, router interfaces, OSPF and VPRN
+  ansible.netcommon.cli_config:
+    config: "{{ lookup('ansible.builtin.template', 'sros.cfg.j2') }}"

@@ -1,0 +1,11 @@
+---
+# Route policy, and routes between the VRFs and EVPN
+
+omniswitch_vrf_routes:
+  - name: SERVERS
+    address_families:
+      - afi: ipv4
+        export:
+          to_all_vrfs: false
+        import:
+          - evi: 300

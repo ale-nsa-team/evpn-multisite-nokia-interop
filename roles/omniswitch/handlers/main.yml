@@ -1,0 +1,5 @@
+---
+- name: Save the configuration
+  ale.aos8.aos8_command:
+    commands: write memory flash-synchro
+  when: omniswitch_save | bool

@@ -1,0 +1,12 @@
+---
+# deploy.sh --wan writes wan_router_provider in provider.yml, beside this file
+ansible_host: "{{ lab_address }}"
+ansible_user: admin
+ansible_password: "{{ {'srlinux': 'NokiaSrl1!', 'sros': 'admin'}[wan_router_provider | default('srlinux')] }}"
+ansible_network_os: "{{ {'srlinux': 'nokia.srlinux.srlinux', 'sros': 'nokia.sros.md'}[wan_router_provider | default('srlinux')] }}"
+ansible_connection: "{{ {'srlinux': 'ansible.netcommon.httpapi', 'sros': 'ansible.netcommon.network_cli'}[wan_router_provider | default('srlinux')] }}"
+# SR Linux: JSON-RPC over HTTPS, with the self-signed certificate of containerlab
+ansible_httpapi_use_ssl: true
+ansible_httpapi_validate_certs: false
+# SR OS: SSH. Releases such as 22.7 have an ssh-rsa host key only
+ansible_libssh_hostkeys: ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,rsa-sha2-512,rsa-sha2-256,ssh-rsa

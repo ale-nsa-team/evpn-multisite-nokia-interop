@@ -1,0 +1,60 @@
+---
+- name: routing | VRFs
+  ale.aos8.aos8_vrf:
+    config: "{{ omniswitch_vrfs }}"
+    state: replaced
+  when: omniswitch_vrfs | length > 0
+  notify: Save the configuration
+
+# The redistribution, the services and the VRFs use the route maps
+- name: routing | Prefix lists
+  ale.aos8.aos8_prefix_lists:
+    config: "{{ omniswitch_prefix_lists }}"
+    state: replaced
+  when: omniswitch_prefix_lists | length > 0
+  notify: Save the configuration
+
+- name: routing | Route maps
+  ale.aos8.aos8_route_maps:
+    config: "{{ omniswitch_route_maps }}"
+    state: replaced
+  when: omniswitch_route_maps | length > 0
+  notify: Save the configuration
+
+- name: routing | IP interfaces
+  ale.aos8.aos8_l3_interfaces:
+    config: "{{ __omniswitch_other_interfaces }}"
+    state: replaced
+  when: __omniswitch_other_interfaces | length > 0
+  notify: Save the configuration
+
+- name: routing | OSPF, its areas and its redistributions
+  ale.aos8.aos8_ospfv2:
+    config: "{{ omniswitch_ospf }}"
+    state: merged
+  when: omniswitch_ospf | length > 0
+  notify: Save the configuration
+
+- name: routing | OSPF interfaces
+  ale.aos8.aos8_ospf_interfaces:
+    config: "{{ omniswitch_ospf_interfaces }}"
+    state: replaced
+  when: omniswitch_ospf_interfaces | length > 0
+  notify: Save the configuration
+
+# An area can only be removed once its interfaces have moved to another one
+- name: routing | OSPF areas and redistributions that are no longer wanted
+  ale.aos8.aos8_ospfv2:
+    config: "{{ omniswitch_ospf | omniswitch_ospf_complete(omniswitch_ospf_interfaces) }}"
+    state: replaced
+  when:
+    - omniswitch_ospf | length > 0
+    - omniswitch_prune | bool
+  notify: Save the configuration
+
+- name: routing | Static routes
+  ale.aos8.aos8_static_routes:
+    config: "{{ omniswitch_static_routes }}"
+    state: replaced
+  when: omniswitch_static_routes | length > 0
+  notify: Save the configuration

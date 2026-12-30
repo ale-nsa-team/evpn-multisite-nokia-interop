@@ -1,0 +1,36 @@
+---
+- name: system | SSH access with local or RADIUS accounts
+  ale.aos8.aos8_switch_security:
+    config:
+      - access_method: ssh
+        aaa_servers_name: "{{ omniswitch_ssh_servers }}"
+    state: merged
+  notify: Save the configuration
+
+- name: system | Physical ports
+  ale.aos8.aos8_interfaces:
+    config: "{{ omniswitch_interfaces }}"
+    state: replaced
+  when: omniswitch_interfaces | length > 0
+  notify: Save the configuration
+
+- name: system | LLDP
+  ale.aos8.aos8_lldp_global:
+    config: "{{ omniswitch_lldp_global }}"
+    state: replaced
+  when: omniswitch_lldp_global | length > 0
+  notify: Save the configuration
+
+- name: system | Logs on the console
+  ale.aos8.aos8_logging_global:
+    config: "{{ omniswitch_logging_global }}"
+    state: replaced
+  when: omniswitch_logging_global | length > 0
+  notify: Save the configuration
+
+- name: system | IP multicast switching
+  ale.aos8.aos8_igmp_snooping:
+    config: "{{ omniswitch_igmp_snooping }}"
+    state: replaced
+  when: omniswitch_igmp_snooping | length > 0
+  notify: Save the configuration

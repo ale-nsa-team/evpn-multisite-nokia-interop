@@ -1,0 +1,11 @@
+---
+# BGP EVPN
+
+omniswitch_evpn:
+  node_type: border-leaf
+  site_id: "1.1"
+  pod_id: 1
+
+evpn_interconnect_neighbors:
+  - neighbor_address: 10.0.2.5
+  - neighbor_address: 10.0.2.6

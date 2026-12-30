@@ -1,0 +1,7 @@
+---
+- name: Bring up the interconnect between the sites
+  hosts: border_leaves
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - role: evpn_interconnect

@@ -1,0 +1,10 @@
+---
+lab_name: evpn-multisite
+lab_container_prefix: "clab-{{ lab_name }}-"
+
+# containerlab writes an IPv4 and an IPv6 address for each name in /etc/hosts.
+# Ansible uses the IPv4 one.
+lab_address: >-
+  {{ lookup('ansible.builtin.file', '/etc/hosts')
+     | regex_search('(?m)^([0-9.]+)\s+' ~ lab_container_prefix ~ inventory_hostname ~ '\s', '\1')
+     | default([lab_container_prefix ~ inventory_hostname], true) | first }}

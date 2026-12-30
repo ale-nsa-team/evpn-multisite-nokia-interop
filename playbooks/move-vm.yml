@@ -1,0 +1,20 @@
+---
+# Moves the "VM" 10.100.130.101 from DC1 to DC2, with its IP, MAC and gateway.
+- name: Move a VM to the other site
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    # command: the hosts are containers without Python
+    - name: Stop the VM in DC1
+      ansible.builtin.command: "docker exec clab-{{ lab_name }}-dc1-h1 ip link set eth1 down"
+      changed_when: true
+
+    - name: Start it in DC2
+      ansible.builtin.command: "docker exec clab-{{ lab_name }}-dc2-vmhost sh /host-net.sh 130 10.100.130.101/24 10.100.130.254 00:c1:ab:00:01:01"
+      changed_when: true
+
+    # like a real VM after a move, it sends a first packet from its new location
+    - name: Reach the gateway from the new location
+      ansible.builtin.command: "docker exec clab-{{ lab_name }}-dc2-vmhost ping -c 3 -W 2 10.100.130.254"
+      changed_when: false
+      failed_when: false

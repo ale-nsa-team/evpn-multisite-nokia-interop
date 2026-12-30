@@ -1,0 +1,8 @@
+---
+# System and ports
+
+omniswitch_interfaces:
+  - name: 1/1/1
+    description: to dc1-leaf1
+  - name: 1/1/2
+    description: to dc1-leaf2

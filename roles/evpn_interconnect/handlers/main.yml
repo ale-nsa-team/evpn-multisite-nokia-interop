@@ -1,0 +1,4 @@
+---
+- name: Save the configuration of the border leaf
+  ale.aos8.aos8_command:
+    commands: write memory flash-synchro

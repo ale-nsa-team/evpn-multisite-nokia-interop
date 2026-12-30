@@ -1,0 +1,29 @@
+---
+# Checks one switch. The problems are kept in lab_checks_problems, for tasks/report.yml.
+- name: Read the BGP sessions
+  ale.aos8.aos8_command:
+    commands: show ip bgp neighbors
+  register: __lab_checks_bgp
+
+- name: Check the routes of a border leaf
+  ansible.builtin.include_role:
+    name: evpn_interconnect
+    tasks_from: check.yml
+  when: evpn_interconnect_neighbors | default([]) | length > 0
+  vars:
+    evpn_interconnect_timeout: 10
+
+- name: Keep the problems of this switch
+  ansible.builtin.set_fact:
+    lab_checks_problems: "{{ __lab_checks_bgp_problem + __lab_checks_local_problem + __lab_checks_remote_problem }}"
+  vars:
+    __lab_checks_established: "{{ __lab_checks_bgp.stdout[0] | regex_findall(' established ') | length }}"
+    __lab_checks_bgp_problem: >-
+      {{ [] if __lab_checks_established | int == lab_checks_bgp_sessions
+         else [inventory_hostname ~ ': ' ~ __lab_checks_established ~ ' of ' ~ lab_checks_bgp_sessions ~ ' BGP EVPN sessions established'] }}
+    __lab_checks_local_problem: >-
+      {{ [] if evpn_interconnect_local_ok | default(true)
+         else [inventory_hostname ~ ': local routes not as expected, run playbooks/restart-interconnect.yml'] }}
+    __lab_checks_remote_problem: >-
+      {{ [] if evpn_interconnect_remote_ok | default(true)
+         else [inventory_hostname ~ ': does not know the subnet of the other site'] }}

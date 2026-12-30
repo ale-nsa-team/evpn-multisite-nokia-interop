@@ -1,0 +1,19 @@
+---
+# BGP neighbors in the other sites
+evpn_interconnect_neighbors: []
+# For restart: BGP neighbors inside the site, with neighbor_address, and the addresses of
+# the other border leaves of the site
+evpn_interconnect_site_neighbors: []
+evpn_interconnect_site_peers: []
+# VRF of the servers
+evpn_interconnect_vrf: SERVERS
+# Subnets that exist in several sites, and the VTEPs of the leaves of this site
+evpn_interconnect_stretched_subnets: []
+evpn_interconnect_local_vteps: []
+# A subnet that exists only in the other site, and the VTEPs of its border leaves
+evpn_interconnect_remote_subnet: ""
+evpn_interconnect_remote_vteps: []
+# Seconds to wait for the routes
+evpn_interconnect_timeout: 600
+# Enable the sessions between the sites in every case, and check the routes of this site last
+evpn_interconnect_always_enable: false

@@ -1,0 +1,49 @@
+---
+# VXLAN services (VLAN = VNI)
+
+omniswitch_services:
+  - service_id: 300
+    vxlan_id: 300
+    vrf_name: SERVERS
+    description: L3 VNI
+    vpn_type: fabric-vpn
+    bgp_evpn: enable
+    vlan_xlation: enable
+  - service_id: 110
+    vxlan_id: 110
+    vrf_name: SERVERS
+    description: Layer 2 only, stretched
+    bgp_evpn: enable
+    vlan_xlation: enable
+    proxy_arp:
+      arp_suppression: disable
+  - service_id: 120
+    vxlan_id: 120
+    vrf_name: SERVERS
+    description: vMotion, stretched
+    bgp_evpn: enable
+    vlan_xlation: enable
+  - service_id: 130
+    vxlan_id: 130
+    vrf_name: SERVERS
+    description: Servers, stretched
+    bgp_evpn: enable
+    vlan_xlation: enable
+  - service_id: 140
+    vxlan_id: 140
+    vrf_name: SERVERS
+    description: Servers, DC1 only
+    bgp_evpn: enable
+    vlan_xlation: enable
+
+omniswitch_service_access_ports:
+  - port: 1/1/9
+    vlan_xlation: enable
+    evpn_ethernet_segment: enable
+  - port: 1/1/10
+    vlan_xlation: enable
+    evpn_ethernet_segment: enable
+  - agg_id: 1
+    vlan_xlation: enable
+    evpn_ethernet_segment: enable
+    multi_homing: all-active

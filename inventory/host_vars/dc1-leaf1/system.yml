@@ -1,0 +1,14 @@
+---
+# System and ports
+
+omniswitch_interfaces:
+  - name: 1/1/1
+    description: to dc1-server (all-active LAG)
+  - name: 1/1/5
+    description: to dc1-spine1
+  - name: 1/1/6
+    description: to dc1-spine2
+  - name: 1/1/9
+    description: to dc1-h3
+  - name: 1/1/10
+    description: to dc1-h1

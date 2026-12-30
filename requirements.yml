@@ -1,0 +1,18 @@
+---
+# Collections, installed in collections/ by deploy.sh
+collections:
+  - name: https://github.com/ale-nsa-team/ale.aos8.git
+    type: git
+    version: v1.2.0
+  - name: https://github.com/nokia/srlinux-ansible-collection.git
+    type: git
+    version: v1.1.1
+  - name: https://github.com/nokia/sros-ansible.git
+    type: git
+    version: 2.2.1
+  - name: https://github.com/ansible-collections/ansible.netcommon.git
+    type: git
+    version: v8.8.1
+  - name: https://github.com/ansible-collections/ansible.utils.git
+    type: git
+    version: v6.1.1

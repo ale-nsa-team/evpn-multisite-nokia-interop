@@ -1,0 +1,18 @@
+---
+# After a restart of BGP or of a border leaf: each site converges on its own, then the
+# sessions between the sites come up. Traffic between the sites and to the
+# campus stops for less than a minute.
+- name: Restart BGP with the interconnect down
+  hosts: border_leaves
+  gather_facts: false
+  tasks:
+    - name: Restart BGP
+      ansible.builtin.import_role:
+        name: evpn_interconnect
+        tasks_from: restart.yml
+
+- name: Connect the two sites again
+  ansible.builtin.import_playbook: connect-sites.yml
+  vars:
+    evpn_interconnect_always_enable: true
+    evpn_interconnect_timeout: 180
